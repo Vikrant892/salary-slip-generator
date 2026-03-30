@@ -1,4 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,14 +20,15 @@
                         <p class="text-muted mb-0">Employee Payroll System</p>
                     </div>
                     <div class="card-body p-4">
-                        <% if (request.getAttribute("error") != null) { %>
+                        <c:if test="${not empty error}">
                             <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                <%= request.getAttribute("error") %>
+                                <c:out value="${error}" />
                                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                             </div>
-                        <% } %>
+                        </c:if>
 
                         <form method="post" action="login">
+                            <input type="hidden" name="csrfToken" value="${csrfToken}">
                             <div class="mb-3">
                                 <label for="email" class="form-label">Email</label>
                                 <input type="email" class="form-control bg-secondary text-light border-0"
@@ -43,7 +46,7 @@
 
                         <div class="text-center mt-3">
                             <small class="text-muted">
-                                Default admin: admin@payroll.com / admin123
+                                Contact your administrator for login credentials
                             </small>
                         </div>
                     </div>

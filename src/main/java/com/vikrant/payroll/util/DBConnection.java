@@ -43,7 +43,7 @@ public class DBConnection {
     }
 
     // singleton pattern - only one connection
-    public static DBConnection getInstance() {
+    public static synchronized DBConnection getInstance() {
         if (instance == null) {
             instance = new DBConnection();
         } else {

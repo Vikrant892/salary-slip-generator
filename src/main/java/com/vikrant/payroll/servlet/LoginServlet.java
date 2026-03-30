@@ -2,6 +2,7 @@ package com.vikrant.payroll.servlet;
 
 import com.vikrant.payroll.dao.EmployeeDAO;
 import com.vikrant.payroll.model.Employee;
+import com.vikrant.payroll.util.CsrfUtil;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -21,7 +22,8 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        // just show the login page
+        // set csrf token and show the login page
+        CsrfUtil.getToken(request);
         request.getRequestDispatcher("login.jsp").forward(request, response);
     }
 
@@ -29,12 +31,21 @@ public class LoginServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        // validate CSRF token
+        if (!CsrfUtil.isValid(request)) {
+            request.setAttribute("error", "Invalid form submission. Please try again.");
+            CsrfUtil.getToken(request);
+            request.getRequestDispatcher("login.jsp").forward(request, response);
+            return;
+        }
+
         String email = request.getParameter("email");
         String password = request.getParameter("password");
 
         // basic validation, nothing fancy
         if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
             request.setAttribute("error", "Please enter both email and password");
+            CsrfUtil.getToken(request);
             request.getRequestDispatcher("login.jsp").forward(request, response);
             return;
         }
@@ -55,6 +66,7 @@ public class LoginServlet extends HttpServlet {
             response.sendRedirect("dashboard");
         } else {
             request.setAttribute("error", "Invalid email or password. Try again.");
+            CsrfUtil.getToken(request);
             request.getRequestDispatcher("login.jsp").forward(request, response);
         }
     }

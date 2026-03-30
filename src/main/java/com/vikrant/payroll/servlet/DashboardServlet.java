@@ -2,6 +2,7 @@ package com.vikrant.payroll.servlet;
 
 import com.vikrant.payroll.dao.EmployeeDAO;
 import com.vikrant.payroll.model.Employee;
+import com.vikrant.payroll.util.CsrfUtil;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -46,6 +47,8 @@ public class DashboardServlet extends HttpServlet {
             request.setAttribute("isAdmin", false);
         }
 
+        // set csrf token for forms
+        CsrfUtil.getToken(request);
         request.getRequestDispatcher("dashboard.jsp").forward(request, response);
     }
 
@@ -53,6 +56,12 @@ public class DashboardServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
+        // validate CSRF token on POST
+        if (!CsrfUtil.isValid(request)) {
+            response.sendRedirect("login");
+            return;
+        }
 
         String action = request.getParameter("action");
 

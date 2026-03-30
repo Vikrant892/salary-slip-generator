@@ -3,6 +3,15 @@
 <%@ page import="com.vikrant.payroll.model.SalarySlip" %>
 <%@ page import="java.util.List" %>
 <%@ page import="java.util.Map" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%!
+    // XSS escape helper
+    private String esc(String s) {
+        if (s == null) return "";
+        return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;").replace("'","&#39;");
+    }
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,10 +32,11 @@
                     Employee loggedIn = (Employee) session.getAttribute("loggedInUser");
                     if (loggedIn != null) {
                 %>
-                    <span class="text-muted me-3">Welcome, <%= loggedIn.getName() %></span>
+                    <span class="text-muted me-3">Welcome, <%= esc(loggedIn.getName()) %></span>
                 <% } %>
                 <form method="post" action="dashboard" class="d-inline">
                     <input type="hidden" name="action" value="logout">
+                    <input type="hidden" name="csrfToken" value="${csrfToken}">
                     <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
                 </form>
             </div>
@@ -35,9 +45,9 @@
 
     <div class="container mt-4">
 
-        <% if (request.getAttribute("error") != null) { %>
-            <div class="alert alert-danger"><%= request.getAttribute("error") %></div>
-        <% } %>
+        <c:if test="${not empty error}">
+            <div class="alert alert-danger"><c:out value="${error}" /></div>
+        </c:if>
 
         <%-- Check if salary slip is being displayed --%>
         <% SalarySlip slip = (SalarySlip) request.getAttribute("slip"); %>
@@ -45,16 +55,16 @@
             <!-- Salary Slip Display -->
             <div class="card bg-dark border-secondary mb-4">
                 <div class="card-header border-secondary">
-                    <h4 class="mb-0">Salary Slip - <%= slip.getMonth() %> <%= slip.getYear() %></h4>
+                    <h4 class="mb-0">Salary Slip - <%= esc(slip.getMonth()) %> <%= slip.getYear() %></h4>
                 </div>
                 <div class="card-body">
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <p><strong>Name:</strong> <%= slip.getEmployee().getName() %></p>
-                            <p><strong>Department:</strong> <%= slip.getEmployee().getDepartment() %></p>
+                            <p><strong>Name:</strong> <%= esc(slip.getEmployee().getName()) %></p>
+                            <p><strong>Department:</strong> <%= esc(slip.getEmployee().getDepartment()) %></p>
                         </div>
                         <div class="col-md-6">
-                            <p><strong>Designation:</strong> <%= slip.getEmployee().getDesignation() %></p>
+                            <p><strong>Designation:</strong> <%= esc(slip.getEmployee().getDesignation()) %></p>
                             <p><strong>Employee ID:</strong> <%= slip.getEmployee().getId() %></p>
                         </div>
                     </div>
@@ -65,7 +75,7 @@
                             <table class="table table-dark table-bordered">
                                 <% for (Map.Entry<String, Double> entry : slip.getEarnings().entrySet()) { %>
                                 <tr>
-                                    <td><%= entry.getKey() %></td>
+                                    <td><%= esc(entry.getKey()) %></td>
                                     <td class="text-end">Rs. <%= String.format("%.2f", entry.getValue()) %></td>
                                 </tr>
                                 <% } %>
@@ -81,7 +91,7 @@
                                 <% double totalDed = 0; %>
                                 <% for (Map.Entry<String, Double> entry : slip.getDeductions().entrySet()) { %>
                                 <tr>
-                                    <td><%= entry.getKey() %></td>
+                                    <td><%= esc(entry.getKey()) %></td>
                                     <td class="text-end">Rs. <%= String.format("%.2f", entry.getValue()) %></td>
                                 </tr>
                                 <% totalDed += entry.getValue(); %>
@@ -99,7 +109,7 @@
                     </div>
 
                     <div class="mt-3">
-                        <a href="generateSlip?empId=<%= slip.getEmployee().getId() %>&month=<%= slip.getMonth() %>&year=<%= slip.getYear() %>&format=pdf"
+                        <a href="generateSlip?empId=<%= slip.getEmployee().getId() %>&month=<%= java.net.URLEncoder.encode(slip.getMonth(), "UTF-8") %>&year=<%= slip.getYear() %>&format=pdf"
                            class="btn btn-primary">Download PDF</a>
                         <a href="dashboard" class="btn btn-secondary">Back to Dashboard</a>
                     </div>
@@ -136,10 +146,10 @@
                                 %>
                                 <tr>
                                     <td><%= emp.getId() %></td>
-                                    <td><%= emp.getName() %></td>
-                                    <td><%= emp.getEmail() %></td>
-                                    <td><%= emp.getDepartment() %></td>
-                                    <td><%= emp.getDesignation() %></td>
+                                    <td><%= esc(emp.getName()) %></td>
+                                    <td><%= esc(emp.getEmail()) %></td>
+                                    <td><%= esc(emp.getDepartment()) %></td>
+                                    <td><%= esc(emp.getDesignation()) %></td>
                                     <td>Rs. <%= String.format("%.2f", emp.getBasicSalary()) %></td>
                                     <td>
                                         <button class="btn btn-sm btn-success" data-bs-toggle="modal"
@@ -171,12 +181,12 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-6">
-                            <p><strong>Name:</strong> <%= emp.getName() %></p>
-                            <p><strong>Email:</strong> <%= emp.getEmail() %></p>
-                            <p><strong>Department:</strong> <%= emp.getDepartment() %></p>
+                            <p><strong>Name:</strong> <%= esc(emp.getName()) %></p>
+                            <p><strong>Email:</strong> <%= esc(emp.getEmail()) %></p>
+                            <p><strong>Department:</strong> <%= esc(emp.getDepartment()) %></p>
                         </div>
                         <div class="col-md-6">
-                            <p><strong>Designation:</strong> <%= emp.getDesignation() %></p>
+                            <p><strong>Designation:</strong> <%= esc(emp.getDesignation()) %></p>
                             <p><strong>Basic Salary:</strong> Rs. <%= String.format("%.2f", emp.getBasicSalary()) %></p>
                         </div>
                     </div>
