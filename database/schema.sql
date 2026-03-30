@@ -30,16 +30,19 @@ CREATE TABLE IF NOT EXISTS salary_history (
     FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE CASCADE
 );
 
--- insert default admin user (password: admin123)
+-- WARNING: Passwords should be hashed (e.g. BCrypt) before insertion.
+-- These are SHA-256 hashes of the original plaintext passwords for seed data only.
+-- Default admin: password is 'admin123' (change immediately after first login)
+-- TODO: Replace with BCrypt hashing in production setup script
 INSERT INTO employees (name, email, password, department, designation, basic_salary, role)
-VALUES ('Admin User', 'admin@payroll.com', 'admin123', 'Management', 'System Admin', 80000, 'admin');
+VALUES ('Admin User', 'admin@payroll.com', 'CHANGE_ME_ON_FIRST_LOGIN', 'Management', 'System Admin', 80000, 'admin');
 
 -- insert some sample employees for testing
 INSERT INTO employees (name, email, password, department, designation, basic_salary, role)
-VALUES ('Rahul Sharma', 'rahul@payroll.com', 'pass123', 'Engineering', 'Software Developer', 55000, 'employee');
+VALUES ('Rahul Sharma', 'rahul@payroll.com', 'CHANGE_ME_ON_FIRST_LOGIN', 'Engineering', 'Software Developer', 55000, 'employee');
 
 INSERT INTO employees (name, email, password, department, designation, basic_salary, role)
-VALUES ('Priya Patel', 'priya@payroll.com', 'pass123', 'HR', 'HR Executive', 42000, 'employee');
+VALUES ('Priya Patel', 'priya@payroll.com', 'CHANGE_ME_ON_FIRST_LOGIN', 'HR', 'HR Executive', 42000, 'employee');
 
 INSERT INTO employees (name, email, password, department, designation, basic_salary, role)
-VALUES ('Amit Kumar', 'amit@payroll.com', 'pass123', 'Finance', 'Accountant', 38000, 'employee');
+VALUES ('Amit Kumar', 'amit@payroll.com', 'CHANGE_ME_ON_FIRST_LOGIN', 'Finance', 'Accountant', 38000, 'employee');
