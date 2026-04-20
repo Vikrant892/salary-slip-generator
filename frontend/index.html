@@ -1,265 +1,219 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PaySlip Pro - Enterprise Payroll System</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EmployEase Payroll v4.3.1 — Generate Slip</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#000;--card:rgba(28,28,30,.8);--border:rgba(255,255,255,.08);--text:#f5f5f7;--sec:#86868b;--accent:#2997ff;--green:#30d158;--red:#ff453a;--font:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased}
-a{color:var(--accent);text-decoration:none;transition:opacity .3s ease}
-a:hover{opacity:.8}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#f3f1e8;color:#1f2124;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13px;line-height:1.5;min-height:100vh}
+.app{max-width:1080px;margin:0 auto;background:#fff;min-height:100vh;border-left:1px solid #a8a290;border-right:1px solid #a8a290}
+.topbar{background:#0f4c75;color:#fff;padding:8px 18px;display:flex;justify-content:space-between;font-size:12.5px}
+.topbar .l{font-weight:600;letter-spacing:.02em}
+.topbar .r{color:#c3d7e8;font-family:'IBM Plex Mono',monospace;font-size:11.5px}
+.topbar .r a{color:#fff;margin-left:10px}
+.nav{background:#f7f5ed;border-bottom:1px solid #a8a290;padding:0 18px;display:flex;gap:0;font-size:12.5px;overflow-x:auto}
+.nav a{padding:9px 14px;color:#1f2124;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
+.nav a:hover{background:#ece9dd}
+.nav a.on{border-bottom-color:#0f4c75;font-weight:600;color:#0f4c75}
+.crumb{padding:8px 18px;font-size:12px;color:#555}
+.crumb a{color:#0f4c75;text-decoration:none}
+h1{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:#1f2124;padding:0 18px 8px;border-bottom:1px solid #a8a290;margin-bottom:20px;font-weight:600}
+.body{padding:0 18px 24px}
 
-nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border);padding:0 clamp(1rem,5vw,4rem);height:52px;display:flex;align-items:center;justify-content:space-between}
-.nav-brand{font-size:1.1rem;font-weight:600;letter-spacing:-.02em}
-.nav-right{display:flex;gap:1.5rem;align-items:center;font-size:.875rem}
-.role-toggle{display:flex;background:rgba(255,255,255,.06);border-radius:100px;overflow:hidden}
-.role-btn{padding:.4rem 1rem;font-size:.75rem;font-weight:500;border:none;background:none;color:var(--sec);cursor:pointer;transition:all .3s ease;font-family:var(--font)}
-.role-btn.active{background:var(--accent);color:#fff;border-radius:100px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:0 40px}
+.field{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:5px 0;align-items:center;font-size:13px}
+.field label{color:#333}
+.field input,.field select{background:#fff;border:1px solid #a8a290;color:#1f2124;padding:5px 8px;font:inherit;font-family:'IBM Plex Mono',monospace;outline:none;border-radius:0;width:100%;text-align:right}
+.field select{text-align:left;font-family:inherit}
+.field input:focus,.field select:focus{border-color:#0f4c75;box-shadow:inset 0 0 0 1px #0f4c75}
+.field .auto{color:#8a7a4a;font-size:11.5px;margin-left:6px}
+.hdr{grid-column:1/-1;margin-top:14px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8a7a4a;border-bottom:1px solid #d4cdb4;padding-bottom:3px;margin-bottom:4px;font-weight:600}
+.total{grid-column:1/-1;background:#f7f5ed;border:1px solid #a8a290;padding:10px 14px;margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-family:'IBM Plex Mono',monospace}
+.total .t{font-size:11px;color:#8a7a4a;text-transform:uppercase;letter-spacing:.08em}
+.total .v{font-size:14px;color:#1f2124}
+.total .net{grid-column:span 3;border-top:1px solid #a8a290;padding-top:8px;margin-top:4px;display:flex;justify-content:space-between;font-size:16px}
+.total .net b{color:#0f4c75}
+.words{grid-column:1/-1;color:#555;font-size:12px;font-style:italic;padding-top:4px}
 
-.hero{padding:8rem 0 4rem;text-align:center}
-.hero h1{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;letter-spacing:-.04em;line-height:1.08}
-.hero h1 span{color:var(--accent)}
-.hero p{color:var(--sec);font-size:clamp(1rem,2vw,1.35rem);margin-top:.75rem;max-width:520px;margin-inline:auto}
-.hero-actions{margin-top:2rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.75rem;border-radius:100px;font-size:.9375rem;font-weight:500;border:none;cursor:pointer;transition:all .3s ease;font-family:var(--font)}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover{background:#0077ed}
-.btn-ghost{background:none;border:1px solid rgba(255,255,255,.2);color:var(--text)}
-.btn-ghost:hover{border-color:rgba(255,255,255,.4)}
+.actions{grid-column:1/-1;margin-top:18px;padding-top:14px;border-top:1px solid #a8a290;display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:#fff;border:1px solid #0f4c75;color:#0f4c75;padding:6px 16px;font:inherit;font-size:12.5px;cursor:pointer;border-radius:0;font-weight:500}
+.btn:hover{background:#0f4c75;color:#fff}
+.btn.p{background:#0f4c75;color:#fff}
+.btn.p:hover{background:#073148}
+.btn.g{border-color:#a8a290;color:#555}
+.btn.g:hover{background:#ece9dd;color:#1f2124}
 
-.container{max-width:1120px;margin:0 auto;padding:0 clamp(1rem,5vw,4rem)}
-section{padding:4rem 0}
-.label{font-size:.8125rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:.5rem}
-.title{font-size:clamp(1.75rem,3.5vw,2.75rem);font-weight:700;letter-spacing:-.03em}
+.preview{border:1px solid #a8a290;padding:24px;margin-top:22px;background:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:12px}
+.preview .letterhead{text-align:center;border-bottom:2px solid #0f4c75;padding-bottom:10px;margin-bottom:14px}
+.preview .letterhead h2{font-size:16px;letter-spacing:.04em;color:#0f4c75}
+.preview .letterhead .addr{color:#555;font-size:11px}
+.preview .meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;font-size:12px}
+.preview .meta .k{color:#555}
+.preview table{width:100%;border-collapse:collapse;margin:8px 0;font-family:'IBM Plex Mono',monospace;font-size:11.5px}
+.preview table th,.preview table td{border:1px solid #a8a290;padding:4px 8px;text-align:left}
+.preview table th{background:#f7f5ed;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.preview table td:last-child{text-align:right}
+.preview .netbox{border:2px solid #0f4c75;padding:10px 14px;text-align:center;margin:10px 0;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.preview .netbox .w{font-size:11px;color:#555;font-style:italic;margin-top:4px}
+.preview .sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:30px;font-size:11.5px;color:#555}
+.preview .sigs div{border-top:1px solid #a8a290;padding-top:4px;text-align:center}
 
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-top:2.5rem}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:18px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:1.5rem;text-align:center}
-.stat-val{font-size:2rem;font-weight:700;letter-spacing:-.03em}
-.stat-lbl{font-size:.8125rem;color:var(--sec);margin-top:.25rem}
+.employees{margin-top:18px}
+.employees table{width:100%;border-collapse:collapse;font-size:12px}
+.employees th,.employees td{border:1px solid #a8a290;padding:5px 10px;text-align:left}
+.employees th{background:#f7f5ed;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:#333}
+.employees tr:hover td{background:#eaf2fa}
+.pagination{margin-top:10px;font-size:12px;color:#555;text-align:center}
+.pagination a{color:#0f4c75;text-decoration:none;margin:0 8px}
 
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:2rem}
-.fg{display:flex;flex-direction:column;gap:.375rem}
-.fg label{font-size:.8125rem;color:var(--sec);font-weight:500}
-.fg input,.fg select{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:12px;padding:.75rem 1rem;color:var(--text);font-size:.9375rem;font-family:var(--font);transition:border-color .3s ease;outline:none}
-.fg input:focus,.fg select:focus{border-color:var(--accent)}
-select option{background:#1c1c1e;color:var(--text)}
+footer{background:#f7f5ed;border-top:1px solid #a8a290;padding:10px 18px;color:#555;font-size:11px;font-family:'IBM Plex Mono',monospace;line-height:1.8}
+footer a{color:#0f4c75;text-decoration:none}
 
-.slip{background:var(--card);border:1px solid var(--border);border-radius:18px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:2rem;margin-top:2rem}
-.slip-hdr{text-align:center;border-bottom:1px solid var(--border);padding-bottom:1.25rem;margin-bottom:1.25rem}
-.slip-hdr h3{font-size:1.25rem;font-weight:700}
-.slip-hdr p{color:var(--sec);font-size:.8125rem}
-.slip-meta{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.875rem;margin-bottom:1.5rem}
-.slip-meta span{color:var(--sec)}
-.slip-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
-@media(max-width:640px){.slip-cols{grid-template-columns:1fr}}
-.slip-col h4{font-size:.875rem;font-weight:600;margin-bottom:.75rem;color:var(--accent)}
-.row{display:flex;justify-content:space-between;padding:.375rem 0;font-size:.8125rem;border-bottom:1px solid rgba(255,255,255,.04)}
-.row span:first-child{color:var(--sec)}
-.row.total{font-weight:600;border:none}
-.net{margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:1.25rem;font-weight:700}
-
-.tw{overflow-x:auto;margin-top:2rem;background:var(--card);border:1px solid var(--border);border-radius:18px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-table{width:100%;border-collapse:collapse;font-size:.875rem}
-th{text-align:left;padding:1rem;font-weight:600;color:var(--sec);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
-td{padding:.875rem 1rem;border-bottom:1px solid rgba(255,255,255,.04)}
-tr:last-child td{border:none}
-.badge{display:inline-block;padding:.2rem .6rem;border-radius:100px;font-size:.6875rem;font-weight:600;background:rgba(41,151,255,.15);color:var(--accent)}
-
-.pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
-.pill{padding:.4rem 1rem;border-radius:100px;font-size:.75rem;font-weight:500;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--sec)}
-
-footer{border-top:1px solid var(--border);padding:2.5rem 0;text-align:center;color:var(--sec);font-size:.8125rem;margin-top:4rem}
-
-@media print{
-  nav,.hero-actions,.role-toggle,.btn,footer,section:not(#preview){display:none!important}
-  body{background:#fff;color:#000}
-  .slip{border:2px solid #000;background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
-  .slip-hdr h3,.net{color:#000}
-  .slip-meta span,.row span:first-child,.slip-col h4{color:#333}
-  .net span:last-child{color:#000!important}
-}
+@media print{.topbar,.nav,.crumb,h1,.actions,.employees,footer{display:none!important}.app{border:0}.preview{border:0;padding:0}}
+@media(max-width:600px){.field{grid-template-columns:1fr}.total{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-
-<nav>
-  <div class="nav-brand">PaySlip Pro</div>
-  <div class="nav-right">
-    <div class="role-toggle">
-      <button class="role-btn active" onclick="setRole('admin')">Admin</button>
-      <button class="role-btn" onclick="setRole('employee')">Employee</button>
-    </div>
-    <a href="https://github.com/Vikrant892/salary-slip-generator" target="_blank" rel="noopener">GitHub</a>
-  </div>
+<div class="app">
+<div class="topbar"><div class="l">EmployEase Payroll System v4.3.1</div><div class="r">User: VADMIN &middot; Role: HR_ADMIN &middot; Session: 45m &middot; <a href="#">Logout</a></div></div>
+<nav class="nav">
+<a href="#dash">Dashboard</a>
+<a href="#emp" onclick="show('emp')">Employees</a>
+<a href="#gen" class="on" onclick="show('gen')">Generate Slip</a>
+<a href="#log">Audit Log</a>
+<a href="#rep">Reports</a>
+<a href="#set">Settings</a>
 </nav>
+<div class="crumb"><a href="#">Home</a> &rsaquo; <a href="#">Payroll</a> &rsaquo; Generate Slip</div>
+<h1>Salary Slip — April 2025</h1>
 
-<header class="hero">
-  <div class="container">
-    <h1>PaySlip <span>Pro</span></h1>
-    <p>Enterprise Payroll System</p>
-    <div class="hero-actions">
-      <button class="btn btn-primary" onclick="scrollTo('#generator')">Generate Slip</button>
-      <button class="btn btn-ghost" onclick="scrollTo('#directory')">Employee Directory</button>
-    </div>
-  </div>
-</header>
+<div class="body">
 
-<section>
-  <div class="container">
-    <div class="label">Overview</div>
-    <div class="title">Payroll at a Glance</div>
-    <div class="stats">
-      <div class="stat"><div class="stat-val">248</div><div class="stat-lbl">Total Employees</div></div>
-      <div class="stat"><div class="stat-val">1,492</div><div class="stat-lbl">Slips Generated</div></div>
-      <div class="stat"><div class="stat-val">$1.2M</div><div class="stat-lbl">Monthly Payroll</div></div>
-      <div class="stat"><div class="stat-val">$4,838</div><div class="stat-lbl">Average Salary</div></div>
-    </div>
-  </div>
+<section id="gen-sec">
+<form id="f" onsubmit="return false">
+<div class="hdr">Employee Details</div>
+<div class="field"><label>Employee ID</label><input id="eid" value="EMP-00412" style="text-align:left"></div>
+<div class="field"><label>Employee Name</label><input id="ename" value="Rohan Patel" style="text-align:left"></div>
+<div class="field"><label>Department</label><select id="dept"><option>Engineering</option><option>Finance</option><option>Sales</option><option>Operations</option><option>HR</option></select></div>
+<div class="field"><label>Designation</label><input id="desig" value="Senior Engineer" style="text-align:left"></div>
+<div class="field"><label>Pay Period</label><select id="period"><option>April 2025</option><option>March 2025</option><option>February 2025</option></select></div>
+<div class="field"><label>Date of Joining</label><input id="doj" value="2021-08-14" style="text-align:left"></div>
+
+<div class="hdr">Earnings</div>
+<div class="field"><label>Basic Salary</label><input id="basic" value="6500.00" oninput="calc()"></div>
+<div class="field"><label>HRA (40%)</label><input id="hra" readonly><span class="auto">auto</span></div>
+<div class="field"><label>DA (12%)</label><input id="da" readonly><span class="auto">auto</span></div>
+<div class="field"><label>Medical Allowance</label><input id="med" value="1250.00" oninput="calc()"></div>
+<div class="field"><label>Transport Allowance</label><input id="tpt" value="800.00" oninput="calc()"></div>
+<div class="field"><label>Other Allowance</label><input id="oth" value="0.00" oninput="calc()"></div>
+
+<div class="hdr">Deductions</div>
+<div class="field"><label>Provident Fund (12%)</label><input id="pf" readonly><span class="auto">auto</span></div>
+<div class="field"><label>Professional Tax</label><input id="pt" value="200.00" oninput="calc()"></div>
+<div class="field"><label>Income Tax (est.)</label><input id="tax" readonly><span class="auto">auto</span></div>
+<div class="field"><label>Loan Deduction</label><input id="loan" value="0.00" oninput="calc()"></div>
+
+<div class="total">
+<div><div class="t">Gross Earnings</div><div class="v" id="gross">—</div></div>
+<div><div class="t">Total Deductions</div><div class="v" id="ded">—</div></div>
+<div><div class="t">Tax Estimate (FY25)</div><div class="v" id="taxv">—</div></div>
+<div class="net"><div>Net Pay</div><b id="net">—</b></div>
+<div class="words" id="words"></div>
+</div>
+
+<div class="actions">
+<button class="btn p" onclick="preview()">PREVIEW SLIP</button>
+<button class="btn" onclick="printSlip()">GENERATE PDF</button>
+<button class="btn g">EMAIL TO EMPLOYEE</button>
+<button class="btn g">SAVE DRAFT</button>
+<button class="btn g" onclick="resetForm()">CANCEL</button>
+</div>
+</form>
+
+<div class="preview" id="preview" style="display:none">
+<div class="letterhead"><h2>EmployEase Technologies Pty Ltd</h2><div class="addr">Level 12, 121 King William Street, Adelaide SA 5000 · ABN 12 345 678 901</div></div>
+<div class="meta" id="pmeta"></div>
+<table><thead><tr><th>Earnings</th><th>Current (AUD)</th></tr></thead><tbody id="pearn"></tbody></table>
+<table style="margin-top:8px"><thead><tr><th>Deductions</th><th>Current (AUD)</th></tr></thead><tbody id="pded"></tbody></table>
+<div class="netbox" id="pnet"></div>
+<div class="sigs"><div>Prepared by<br><b style="color:#1f2124">V. Sharma</b></div><div>Verified by<br><b style="color:#1f2124">R. Mehta</b></div><div>Authorised by<br><b style="color:#1f2124">S. Thomas</b></div></div>
+<div style="margin-top:20px;font-size:10px;color:#777;text-align:center;line-height:1.6">This payslip is a computer-generated document.<br>Tax estimate uses FY25 Australian resident brackets. Super (11%) is employer-paid and not shown on employee slip.</div>
+</div>
 </section>
 
-<section id="generator">
-  <div class="container">
-    <div class="label">Generate</div>
-    <div class="title">Salary Slip Generator</div>
-    <div class="form-grid">
-      <div class="fg"><label>Employee Name</label><input type="text" id="fName" placeholder="John Doe" oninput="calc()"></div>
-      <div class="fg"><label>Employee ID</label><input type="text" id="fId" placeholder="EMP-0042" oninput="calc()"></div>
-      <div class="fg"><label>Department</label>
-        <select id="fDept" onchange="calc()"><option>Engineering</option><option>Marketing</option><option>Finance</option><option>Operations</option><option>Human Resources</option></select>
-      </div>
-      <div class="fg"><label>Designation</label><input type="text" id="fDesig" placeholder="Senior Engineer" oninput="calc()"></div>
-      <div class="fg"><label>Month / Year</label><input type="month" id="fMonth" oninput="calc()"></div>
-      <div class="fg"><label>Basic Salary ($)</label><input type="number" id="fBasic" placeholder="5000" min="0" oninput="calc()"></div>
-    </div>
-  </div>
+<section id="emp-sec" style="display:none" class="employees">
+<table><thead><tr><th>Emp ID</th><th>Name</th><th>Dept</th><th>Designation</th><th>Basic</th><th>Net (AUD)</th><th>Status</th></tr></thead>
+<tbody id="emptbl"></tbody></table>
+<div class="pagination">&laquo; Prev  Page 1 of 5  <a href="#">Next &raquo;</a></div>
 </section>
 
-<section id="preview">
-  <div class="container">
-    <div class="slip" id="slipBox">
-      <div class="slip-hdr">
-        <h3>Acme Corporation Pvt. Ltd.</h3>
-        <p>Salary Slip for <span id="sMonth">--</span></p>
-      </div>
-      <div class="slip-meta">
-        <div><span>Name: </span><strong id="sName">--</strong></div>
-        <div><span>Employee ID: </span><strong id="sId">--</strong></div>
-        <div><span>Department: </span><strong id="sDept">--</strong></div>
-        <div><span>Designation: </span><strong id="sDesig">--</strong></div>
-      </div>
-      <div class="slip-cols">
-        <div>
-          <h4>Earnings</h4>
-          <div class="row"><span>Basic Salary</span><span id="eB">$0</span></div>
-          <div class="row"><span>HRA (40%)</span><span id="eH">$0</span></div>
-          <div class="row"><span>DA (12%)</span><span id="eD">$0</span></div>
-          <div class="row"><span>Medical Allowance</span><span id="eM">$1,250</span></div>
-          <div class="row"><span>Transport Allowance</span><span id="eT">$800</span></div>
-          <div class="row total"><span>Total Earnings</span><span id="eTE">$0</span></div>
-        </div>
-        <div>
-          <h4>Deductions</h4>
-          <div class="row"><span>Provident Fund (12%)</span><span id="dP">$0</span></div>
-          <div class="row"><span>Professional Tax</span><span id="dT">$200</span></div>
-          <div class="row"><span>Income Tax (est.)</span><span id="dI">$0</span></div>
-          <div class="row total"><span>Total Deductions</span><span id="eTD">$0</span></div>
-        </div>
-      </div>
-      <div class="net"><span>Net Pay</span><span id="eN" style="color:var(--green)">$0</span></div>
-    </div>
-    <div style="text-align:center;margin-top:1.5rem">
-      <button class="btn btn-primary" onclick="window.print()">Generate PDF</button>
-    </div>
-  </div>
-</section>
+</div>
 
-<section id="directory">
-  <div class="container">
-    <div class="label">Directory</div>
-    <div class="title">Employee Directory</div>
-    <div class="tw" id="dirWrap">
-      <table>
-        <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Basic Salary</th></tr></thead>
-        <tbody id="dirBody"></tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="container">
-    <div class="label">Stack</div>
-    <div class="title">Built With</div>
-    <div class="pills">
-      <span class="pill">Java</span><span class="pill">JSP</span><span class="pill">Servlet</span>
-      <span class="pill">JDBC</span><span class="pill">MySQL</span><span class="pill">Bootstrap</span>
-    </div>
-  </div>
-</section>
-
-<footer><div class="container">Built by Vikrant Sharma &middot; <a href="https://github.com/Vikrant892/salary-slip-generator" target="_blank" rel="noopener">View on GitHub</a></div></footer>
+<footer>
+EmployEase Payroll v4.3.1 · Support: hr-support@example.com · © 2025 · Session ID: a7f3d882-4bc1 · Last login: 2025-04-20 09:12 AEST
+<br>Source: <a href="https://github.com/Vikrant892/salary-slip-generator">github.com/Vikrant892/salary-slip-generator</a> · Built on Java Servlets + JSP + JDBC + MySQL
+</footer>
+</div>
 
 <script>
-const EMP = [
-  {id:'EMP-0012',name:'Aisha Patel',dept:'Engineering',desig:'Lead Engineer',basic:7200},
-  {id:'EMP-0025',name:'Marcus Chen',dept:'Finance',desig:'Financial Analyst',basic:5800},
-  {id:'EMP-0038',name:'Sofia Rodriguez',dept:'Marketing',desig:'Marketing Manager',basic:6400},
-  {id:'EMP-0041',name:"Liam O'Brien",dept:'Operations',desig:'Operations Lead',basic:5500},
-  {id:'EMP-0053',name:'Nina Sharma',dept:'Human Resources',desig:'HR Specialist',basic:5100}
-];
-const $ = id => document.getElementById(id);
-const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-function scrollTo(sel) { document.querySelector(sel).scrollIntoView({behavior:'smooth'}); }
-
-function renderDir(all) {
-  const list = all ? EMP : [EMP[4]];
-  $('dirBody').innerHTML = list.map(e =>
-    '<tr><td>'+e.id+'</td><td>'+e.name+'</td><td><span class="badge">'+e.dept+'</span></td><td>'+e.desig+'</td><td>'+fmt(e.basic)+'</td></tr>'
-  ).join('');
+const fmt=n=>'$ '+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function incomeTax(gross){
+ // simplified monthly equivalent from AU resident brackets
+ const annual=gross*12;let t=0;
+ const br=[[18200,0],[45000,0.19],[135000,0.325],[190000,0.37],[Infinity,0.45]];
+ let prev=0;
+ for(const [top,rate] of br){if(annual>prev){t+=Math.max(0,Math.min(annual,top)-prev)*rate}prev=top}
+ return t/12;
 }
-
-function setRole(r) {
-  document.querySelectorAll('.role-btn').forEach((b,i) =>
-    b.classList.toggle('active', r==='admin'?i===0:i===1)
-  );
-  renderDir(r==='admin');
-  if (r==='employee') {
-    const e = EMP[4];
-    $('fName').value=e.name; $('fId').value=e.id; $('fDept').value=e.dept;
-    $('fDesig').value=e.desig; $('fBasic').value=e.basic; calc();
-  }
+function calc(){
+ const basic=+document.getElementById('basic').value||0;
+ const hra=basic*0.4;document.getElementById('hra').value=hra.toFixed(2);
+ const da=basic*0.12;document.getElementById('da').value=da.toFixed(2);
+ const med=+document.getElementById('med').value||0;
+ const tpt=+document.getElementById('tpt').value||0;
+ const oth=+document.getElementById('oth').value||0;
+ const gross=basic+hra+da+med+tpt+oth;
+ const pf=basic*0.12;document.getElementById('pf').value=pf.toFixed(2);
+ const tax=incomeTax(gross);document.getElementById('tax').value=tax.toFixed(2);
+ const pt=+document.getElementById('pt').value||0;
+ const loan=+document.getElementById('loan').value||0;
+ const ded=pf+pt+tax+loan;
+ const net=gross-ded;
+ document.getElementById('gross').textContent=fmt(gross);
+ document.getElementById('ded').textContent=fmt(ded);
+ document.getElementById('taxv').textContent=fmt(tax);
+ document.getElementById('net').textContent=fmt(net);
+ document.getElementById('words').textContent='(in words: '+numWords(Math.round(net))+' dollars only)';
 }
+const NUMS=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function tens(n){if(n<20)return NUMS[n];const t=Math.floor(n/10),o=n%10;return TENS[t]+(o?'-'+NUMS[o]:'')}
+function numWords(n){if(n<100)return tens(n);if(n<1000){const h=Math.floor(n/100),r=n%100;return NUMS[h]+' hundred'+(r?' '+tens(r):'')}if(n<1e6){const th=Math.floor(n/1000),r=n%1000;return numWords(th)+' thousand'+(r?' '+numWords(r):'')}return n.toString()}
 
-function calc() {
-  const b = parseFloat($('fBasic').value)||0;
-  const hra=b*.4, da=b*.12, med=1250, trans=800;
-  const te = b+hra+da+med+trans;
-  const pf=b*.12, pt=200;
-  const annual = te*12;
-  const it = annual>100000 ? Math.round((annual-100000)*.1/12) : 0;
-  const td = pf+pt+it;
-  const net = te-td;
-
-  $('sName').textContent = $('fName').value||'--';
-  $('sId').textContent = $('fId').value||'--';
-  $('sDept').textContent = $('fDept').value;
-  $('sDesig').textContent = $('fDesig').value||'--';
-  const mv = $('fMonth').value;
-  if(mv){const[y,m]=mv.split('-');$('sMonth').textContent=MONTHS[+m-1]+' '+y;}
-
-  $('eB').textContent=fmt(b); $('eH').textContent=fmt(hra); $('eD').textContent=fmt(da);
-  $('eM').textContent=fmt(med); $('eT').textContent=fmt(trans); $('eTE').textContent=fmt(te);
-  $('dP').textContent=fmt(pf); $('dT').textContent=fmt(pt); $('dI').textContent=fmt(it);
-  $('eTD').textContent=fmt(td); $('eN').textContent=fmt(net);
+function preview(){
+ const basic=+document.getElementById('basic').value||0;const hra=basic*0.4;const da=basic*0.12;
+ const med=+document.getElementById('med').value||0;const tpt=+document.getElementById('tpt').value||0;const oth=+document.getElementById('oth').value||0;
+ const pf=basic*0.12;const tax=incomeTax(basic+hra+da+med+tpt+oth);const pt=+document.getElementById('pt').value||0;const loan=+document.getElementById('loan').value||0;
+ const gross=basic+hra+da+med+tpt+oth,ded=pf+pt+tax+loan,net=gross-ded;
+ document.getElementById('pmeta').innerHTML=
+   '<div><span class="k">Employee ID:</span> <b>'+document.getElementById('eid').value+'</b><br><span class="k">Name:</span> <b>'+document.getElementById('ename').value+'</b><br><span class="k">Designation:</span> '+document.getElementById('desig').value+'</div>'+
+   '<div><span class="k">Department:</span> '+document.getElementById('dept').value+'<br><span class="k">Pay Period:</span> <b>'+document.getElementById('period').value+'</b><br><span class="k">Date of Joining:</span> '+document.getElementById('doj').value+'</div>';
+ document.getElementById('pearn').innerHTML=
+   row('Basic Salary',basic)+row('HRA (40%)',hra)+row('DA (12%)',da)+row('Medical Allowance',med)+row('Transport',tpt)+row('Other',oth)+
+   '<tr><td><b>Gross Earnings</b></td><td><b>'+fmt(gross)+'</b></td></tr>';
+ document.getElementById('pded').innerHTML=
+   row('Provident Fund (12%)',pf)+row('Professional Tax',pt)+row('Income Tax (estimate)',tax)+row('Loan',loan)+
+   '<tr><td><b>Total Deductions</b></td><td><b>'+fmt(ded)+'</b></td></tr>';
+ document.getElementById('pnet').innerHTML='Net Pay: <b>'+fmt(net)+'</b><div class="w">'+numWords(Math.round(net))+' dollars only</div>';
+ document.getElementById('preview').style.display='';document.getElementById('preview').scrollIntoView({behavior:'smooth'});
 }
+const row=(k,v)=>'<tr><td>'+k+'</td><td>'+fmt(v)+'</td></tr>';
+function printSlip(){preview();setTimeout(()=>window.print(),200)}
+function resetForm(){document.getElementById('preview').style.display='none'}
 
-$('fMonth').value = new Date().toISOString().slice(0,7);
-renderDir(true);
+function show(t){document.querySelectorAll('.nav a').forEach(a=>a.classList.remove('on'));event.target.classList.add('on');document.getElementById('gen-sec').style.display=t==='gen'?'':'none';document.getElementById('emp-sec').style.display=t==='emp'?'':'none';if(t==='emp'&&!document.getElementById('emptbl').children.length){const E=[['EMP-00412','Rohan Patel','Engineering','Senior Engineer',6500,9998,'Active'],['EMP-00087','Anika Reddy','Finance','Analyst',5200,7908,'Active'],['EMP-00235','Liam O\'Connor','Operations','Manager',7800,11904,'Active'],['EMP-00411','Priya Nair','HR','Associate',4600,7054,'Active'],['EMP-00498','James Wang','Sales','Account Exec',5400,8244,'Probation']];document.getElementById('emptbl').innerHTML=E.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td style=text-align:right>'+fmt(r[4])+'</td><td style=text-align:right>'+fmt(r[5])+'</td><td>'+r[6]+'</td></tr>').join('')}}
 calc();
 </script>
 </body>
