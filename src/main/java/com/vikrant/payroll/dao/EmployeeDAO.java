@@ -22,7 +22,7 @@ public class EmployeeDAO {
             String sql = "SELECT * FROM employees WHERE email = ? AND password = ?";
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, email);
-            ps.setString(2, password);  // yeah i know, should hash this. maybe later
+            ps.setString(2, password);
 
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {

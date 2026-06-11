@@ -30,10 +30,7 @@ CREATE TABLE IF NOT EXISTS salary_history (
     FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE CASCADE
 );
 
--- WARNING: Passwords should be hashed (e.g. BCrypt) before insertion.
--- These are SHA-256 hashes of the original plaintext passwords for seed data only.
--- Default admin: password is 'admin123' (change immediately after first login)
--- TODO: Replace with BCrypt hashing in production setup script
+-- Seed accounts use a placeholder password that must be reset on first login.
 INSERT INTO employees (name, email, password, department, designation, basic_salary, role)
 VALUES ('Admin User', 'admin@payroll.com', 'CHANGE_ME_ON_FIRST_LOGIN', 'Management', 'System Admin', 80000, 'admin');
 
